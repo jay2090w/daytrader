@@ -12,7 +12,7 @@ ALPACA_KEY = os.environ["ALPACA_KEY"]
 ALPACA_SECRET = os.environ["ALPACA_SECRET"]
 
 WATCHLIST = ["SPY", "QQQ", "NVDA", "AAPL", "TSLA", "TTWO"]
-TRADE_BUDGET = 450.0     # Dollars to put into EACH trade (adjust higher/lower anytime)
+TRADE_BUDGET = 700.0     # Dollars to put into EACH trade (adjust higher/lower anytime)
 TAKE_PROFIT_PCT = 3.5    # Sell when up +3.5%
 STOP_LOSS_PCT = -1.5     # Cut losses when down -1.5%
 
