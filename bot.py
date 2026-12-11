@@ -52,8 +52,8 @@ def ask_groq(prompt):
     if not groq_ai:
         return None
     try:
-        resp = groq_ai.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+          resp = groq_ai.chat.completions.create(
+            model="openai/gpt-oss-120b",
             messages=[{"role": "user", "content": prompt}],
             response_format={"type": "json_object"}
         )
