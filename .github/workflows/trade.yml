@@ -1,7 +1,7 @@
 name: 24-5 AI Trader
 on:
   schedule:
-    - cron: '*/30 * * * 1-5'
+    - cron: '*/15 * * * 1-5'
   workflow_dispatch:
 
 jobs:
