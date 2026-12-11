@@ -8,8 +8,8 @@ from alpaca.data.historical import StockHistoricalDataClient, NewsClient
 from alpaca.data.requests import StockLatestTradeRequest, StockBarsRequest, NewsRequest
 from alpaca.data.timeframe import TimeFrame
 
-GEMINI_KEY = os.environ["GEMINI_KEY"]
-GROQ_KEY = os.environ["GROQ_KEY"]
+GEMINI_KEY = os.environ.get("GEMINI_KEY", "")
+GROQ_KEY = os.environ.get("GROQ_KEY", "")
 ALPACA_KEY = os.environ["ALPACA_KEY"]
 ALPACA_SECRET = os.environ["ALPACA_SECRET"]
 
@@ -20,8 +20,8 @@ MAX_PROFIT_PCT = 8.0
 TRAIL_ACTIVATE_PCT = 3.0
 TRAIL_FLOOR_PCT = 1.8
 
-gemini_ai = genai.Client(api_key=GEMINI_KEY)
-groq_ai = Groq(api_key=GROQ_KEY)
+gemini_ai = genai.Client(api_key=GEMINI_KEY) if GEMINI_KEY else None
+groq_ai = Groq(api_key=GROQ_KEY) if GROQ_KEY else None
 alpaca_trade = TradingClient(ALPACA_KEY, ALPACA_SECRET, paper=True)
 alpaca_data = StockHistoricalDataClient(ALPACA_KEY, ALPACA_SECRET)
 alpaca_news = NewsClient(ALPACA_KEY, ALPACA_SECRET)
@@ -36,6 +36,8 @@ def calculate_rsi(prices, period=14):
     return 100.0 if avg_loss == 0 else round(100 - (100 / (1 + (avg_gain / avg_loss))), 1)
 
 def ask_gemini(prompt):
+    if not gemini_ai:
+        return None
     try:
         resp = gemini_ai.models.generate_content(
             model="gemini-3.5-flash-lite", contents=prompt,
@@ -47,6 +49,8 @@ def ask_gemini(prompt):
         return None
 
 def ask_groq(prompt):
+    if not groq_ai:
+        return None
     try:
         resp = groq_ai.chat.completions.create(
             model="llama-3.3-70b-versatile",
@@ -106,8 +110,12 @@ for sym in WATCHLIST:
         continue
 
     candidate = "BUY" if bullish_setup else "SELL"
-    news_items = alpaca_news.get_news(NewsRequest(symbols=sym, limit=2)).news
-    headlines = [n.headline for n in news_items] if news_items else ["No recent headlines"]
+    try:
+        news_set = alpaca_news.get_news(NewsRequest(symbols=sym, limit=2))
+        raw_news = news_set.data.get("news", []) if hasattr(news_set, "data") else []
+        headlines = [n.headline for n in raw_news] if raw_news else ["No recent headlines"]
+    except Exception:
+        headlines = ["No recent headlines"]
 
     prompt = f"""
     Evaluating {candidate} setup on {sym} at ${last_trade.price} (20-hr SMA: ${sma_20}, 14-hr RSI: {rsi}).
@@ -124,7 +132,6 @@ for sym in WATCHLIST:
     q_act = q_vote["action"].upper() if q_vote else None
     print(f"{sym} (${last_trade.price} | RSI {rsi}) -> Gemini: {g_act} | Groq: {q_act}")
 
-    # Execute if BOTH AIs agree (or if one is down and the surviving AI approves)
     approved = (g_act == candidate and q_act == candidate) or (g_act == candidate and q_act is None) or (q_act == candidate and g_act is None)
 
     if approved:
