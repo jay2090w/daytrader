@@ -40,7 +40,8 @@ def ask_gemini(prompt):
         return None
     try:
         resp = gemini_ai.models.generate_content(
-            model="gemini-3.5-flash-lite", contents=prompt,
+            model="gemini-3.5-flash-lite",
+            contents=prompt,
             config={"response_mime_type": "application/json"}
         )
         return json.loads(resp.text)
@@ -52,7 +53,7 @@ def ask_groq(prompt):
     if not groq_ai:
         return None
     try:
-          resp = groq_ai.chat.completions.create(
+        resp = groq_ai.chat.completions.create(
             model="openai/gpt-oss-120b",
             messages=[{"role": "user", "content": prompt}],
             response_format={"type": "json_object"}
@@ -73,8 +74,12 @@ for pos in positions:
         side = OrderSide.SELL if pos.side == "long" else OrderSide.BUY
         last_trade = alpaca_data.get_stock_latest_trade(StockLatestTradeRequest(symbol_or_symbols=pos.symbol))[pos.symbol]
         alpaca_trade.submit_order(LimitOrderRequest(
-            symbol=pos.symbol, qty=abs(int(float(pos.qty))), side=side,
-            limit_price=round(last_trade.price, 2), time_in_force=TimeInForce.DAY, extended_hours=True
+            symbol=pos.symbol,
+            qty=abs(int(float(pos.qty))),
+            side=side,
+            limit_price=round(last_trade.price, 2),
+            time_in_force=TimeInForce.DAY,
+            extended_hours=True
         ))
         print(f"Closed {pos.symbol} at {pnl_pct:.2f}% P&L (${float(pos.unrealized_pl):.2f})")
 
@@ -137,8 +142,12 @@ for sym in WATCHLIST:
     if approved:
         side = OrderSide.BUY if candidate == "BUY" else OrderSide.SELL
         alpaca_trade.submit_order(LimitOrderRequest(
-            symbol=sym, qty=shares, side=side,
-            limit_price=round(last_trade.price, 2), time_in_force=TimeInForce.DAY, extended_hours=True
+            symbol=sym,
+            qty=shares,
+            side=side,
+            limit_price=round(last_trade.price, 2),
+            time_in_force=TimeInForce.DAY,
+            extended_hours=True
         ))
         buying_power -= order_cost
         open_symbols.add(sym)
