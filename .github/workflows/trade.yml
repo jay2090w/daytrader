@@ -33,5 +33,6 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           DISPATCH_REF: ${{ github.ref_name }}
           RUN_SECONDS: "18000"
+          WORKFLOW_FILE: "trade.yml"
           PYTHONUNBUFFERED: "1"
-        run: python -u "daytrader bot.py"
+        run: python -u bot.py
