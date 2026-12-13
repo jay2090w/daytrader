@@ -1,23 +1,37 @@
-name: 24-5 AI Trader
+name: Stock Day Trader Bot
+
 on:
   schedule:
-    - cron: '*/15 * * * 1-5'
+    - cron: "0 * * * *"
   workflow_dispatch:
-  repository_dispatch:
-    types: [run-bot]
+
+concurrency:
+  group: daytrader-bot
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write
 
 jobs:
   trade:
     runs-on: ubuntu-latest
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-      - run: pip install google-genai groq alpaca-py
-      - env:
-          GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
-          GROQ_KEY: ${{ secrets.GROQ_KEY }}
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run bot (up to 5 hours)
+        env:
           ALPACA_KEY: ${{ secrets.ALPACA_KEY }}
           ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
-        run: python bot.py
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          DISPATCH_REF: ${{ github.ref_name }}
+          RUN_SECONDS: "18000"
+          PYTHONUNBUFFERED: "1"
+        run: python -u "daytrader bot.py"
