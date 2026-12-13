@@ -1,0 +1,4 @@
+alpaca-py
+google-genai
+pandas
+tzdata
